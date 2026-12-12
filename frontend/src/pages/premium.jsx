@@ -1,159 +1,95 @@
-import { Check, CreditCard, Shield } from "lucide-react";
-import { useSelector } from "react-redux";
+﻿import { useEffect, useState } from "react";
+import { Check, Crown } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
 import subscriptionService from "../services/subscription";
+import profileService from "../services/profileService";
+import { addUser } from "../store/store-slices/userSlice";
 import { isUserPremium } from "../utils/constants";
 
-const PricingPage = () => {
-  const user = useSelector((store) => store.user?.user);
-  console.log("user in premium", user);
+const plans = [
+  { name: "Free", price: 0, features: ["5 connections per day", "10 chats per day", "3 blog posts per day"] },
+  { name: "Premium", price: 199, features: ["Unlimited connections", "Unlimited chats", "Unlimited blog posts", "AI chat"] },
+];
 
-  const plans = [
-    {
-      id: "FREE",
-      name: "Free Plan",
-      description: "Free plan for new users.",
-      price: 0,
-      features: [
-        "5 Connections per day",
-        "10 chats per day",
-        "3 Blogs per day",
-        "No chat with AI",
+export default function PricingPage() {
+  const dispatch = useDispatch();
+  const user = useSelector(state => state.user.user);
+  const active = isUserPremium(user);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-      ],
-      highlight: false,
-    },
-    {
-      id: "PREMIUM",
-      name: "Premium Plan",
-      description: "Best value for users.",
-      price: 199,
-      features: [
-        "Everything in Free Plan",
-        "Unlimited Connections",
-        "Unlimited Chats",
-        "Unlimited Blogs",
-        "Chat with AI",
-      ],
-      highlight: true,
-    },
-  ];
-
-  const handlePlan = async (planId) => {
-    if (planId === "FREE") return;
-
-    try {
-      const data = await subscriptionService.createOrder(planId);
-
-      if (data && data.url) {
-        window.location.href = data.url;
-      } else {
-        alert("Failed to get checkout URL");
+  useEffect(() => {
+    let mounted = true;
+    async function refresh() {
+      try {
+        const { data } = await profileService.getProfile();
+        if (mounted) dispatch(addUser(data));
+      } catch {
+        setError("Couldn’t refresh your plan. Reload to check your membership.");
       }
-    } catch (error) {
-      console.error(error);
-      alert(error.message || "Something went wrong. Please try again.");
     }
-  };
+    function onShow(event) { if (event.persisted) { setBusy(false); refresh(); } }
+    window.addEventListener("pageshow", onShow);
+    window.addEventListener("focus", refresh);
+    return () => {
+      mounted = false;
+      window.removeEventListener("pageshow", onShow);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [dispatch]);
+
+  async function upgrade() {
+    if (active || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const { url } = await subscriptionService.createOrder("PREMIUM");
+      if (!url) throw new Error();
+      window.location.assign(url);
+    } catch (err) {
+      if (err.response?.status === 409) {
+        try {
+          const { data } = await profileService.getProfile();
+          dispatch(addUser(data));
+          if (isUserPremium(data)) return;
+        } catch { /* Show the checkout message below. */ }
+        finally { setBusy(false); }
+      }
+      setError(err.response?.data?.message || "Couldn’t start checkout. Please try again.");
+      setBusy(false);
+    }
+  }
 
   return (
-    <div className="container mx-auto py-12 space-y-12">
-      {/* Header */}
-      <div className="text-center space-y-4">
-        <h1 className="text-4xl font-bold">Upgrade Your Plan</h1>
-        <p className="text-gray-500 max-w-2xl mx-auto">
-          Unlock the full potential of your financial tracking with our premium
-          membership.
+    <section className="mx-auto max-w-4xl px-5 py-10 sm:py-16">
+      <div className="mb-8 text-center">
+        <h1 className="text-3xl font-bold tracking-tight text-gray-900">{active ? "Your Premium membership" : "Choose your plan"}</h1>
+        <p className="mt-3 text-sm text-gray-600">
+          {active ? "Premium is active through " + new Date(user.subscriptionEndDate).toLocaleDateString("en-IN", { dateStyle: "medium" }) : "Upgrade for unlimited connections, chats and posts."}
         </p>
-        {user && (
-          <div className="mt-4">
-            <span className="text-sm font-medium text-gray-400 uppercase tracking-widest">Current Plan:</span>
-            <span className={`ml-2 px-4 py-1 rounded-full text-xs font-bold ${isUserPremium(user) ? 'bg-indigo-500/20 text-indigo-400 border border-indigo-500/30' : 'bg-slate-500/20 text-slate-400 border border-slate-500/30'}`}>
-              {isUserPremium(user) ? 'PREMIUM' : 'FREE'}
-            </span>
-          </div>
-        )}
+        {error && <p role="alert" className="mt-3 text-red-700">{error}</p>}
       </div>
-
-      {/* Pricing Cards */}
-      <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-        {plans.map((plan) => (
-          <div
-            key={plan.id}
-            className={`card bg-base-100 border ${plan.highlight
-                ? "border-primary shadow-xl scale-105"
-                : "border-base-300 shadow"
-              } transition-all`}
-          >
-            <div className="card-body">
-              <div className="flex justify-between items-start">
-                <div>
-                  <h2 className="card-title text-2xl">{plan.name}</h2>
-                  <p className="text-sm text-gray-500 mt-1">
-                    {plan.description}
-                  </p>
-                </div>
-                {plan.highlight && (
-                  <span className="badge badge-primary">Best Value</span>
-                )}
+      <div className="grid gap-6 md:grid-cols-2">
+        {plans.map(plan => {
+          const premium = plan.name === "Premium";
+          const current = premium === active;
+          return (
+            <article key={plan.name} className={`flex flex-col rounded-2xl border p-7 shadow-sm ${premium ? "border-gray-900 bg-gray-900 text-white" : "border-gray-200 bg-white text-gray-900"}`}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="flex items-center gap-2 text-xl font-bold">{premium && <Crown className="text-primary-400" />}{plan.name}</h2>
+                {current && <span className="rounded-full bg-primary-50 px-3 py-1 text-xs font-semibold text-primary-800">Current plan</span>}
               </div>
-
-              <div className="mt-6 flex items-baseline gap-1">
-                <span className="text-4xl font-bold">₹{plan.price}</span>
-                {plan.price !== 0 && (
-                  <span className="text-gray-500">/month</span>
-                )}
-              </div>
-
-              <ul className="mt-6 space-y-3">
-                {plan.features.map((feature, idx) => (
-                  <li key={idx} className="flex items-center text-sm">
-                    <Check className="w-4 h-4 text-primary mr-2" />
-                    {feature}
-                  </li>
-                ))}
+              <p className="my-6"><strong className="text-4xl tracking-tight">₹{plan.price}</strong> / month</p>
+              <ul className="mb-8 flex-1 space-y-4 text-sm">
+                {plan.features.map(feature => <li key={feature} className="flex gap-3"><Check className="text-primary-500" size={18} />{feature}</li>)}
               </ul>
-
-              <div className="card-actions mt-8">
-                <button
-                  className={`btn w-full ${plan.highlight ? "btn-primary" : "btn-outline"
-                    }`}
-                  disabled={plan.id === "FREE" || (plan.id === "PREMIUM" && isUserPremium(user))}
-                  onClick={() => handlePlan(plan.id)}
-                >
-                  {plan.id === "FREE"
-                    ? "Current Plan"
-                    : (isUserPremium(user) && plan.id === "PREMIUM" ? "Current Plan" : "Upgrade to Premium")}
-                </button>
-              </div>
-            </div>
-          </div>
-        ))}
+              {premium && <button disabled={active || busy} onClick={upgrade} className="cursor-pointer rounded-lg bg-primary-700 py-3 text-sm font-semibold hover:bg-primary-800 disabled:cursor-default disabled:bg-gray-700">
+                {active ? "Premium active" : busy ? "Opening checkout…" : "Upgrade to Premium"}
+              </button>}
+            </article>
+          );
+        })}
       </div>
-
-      {/* Trust Section */}
-      <div className="grid md:grid-cols-3 gap-6 pt-10 text-center">
-        <div className="flex flex-col items-center gap-2">
-          <Shield className="h-8 w-8 text-primary" />
-          <h3 className="font-semibold">Secure Payments</h3>
-          <p className="text-sm text-gray-500">Powered by Stripe</p>
-        </div>
-
-        <div className="flex flex-col items-center gap-2">
-          <CreditCard className="h-8 w-8 text-primary" />
-          <h3 className="font-semibold">Cancel Anytime</h3>
-          <p className="text-sm text-gray-500">No long-term commitments</p>
-        </div>
-
-        <div className="flex flex-col items-center gap-2">
-          <Check className="h-8 w-8 text-primary" />
-          <h3 className="font-semibold">Instant Activation</h3>
-          <p className="text-sm text-gray-500">
-            Access after successful payment
-          </p>
-        </div>
-      </div>
-    </div>
+    </section>
   );
-};
-
-export default PricingPage;
+}

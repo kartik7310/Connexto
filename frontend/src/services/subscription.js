@@ -1,21 +1,21 @@
-import { apiEndpoints,baseUrl } from "../utils/constants";
+﻿import { apiEndpoints, baseUrl } from "../utils/constants";
 import axios from "axios";
-class SubscriptionService {
-  constructor(baseUrl){
-    this.baseUrl = baseUrl
-  }
-   async createOrder(planId){
-        try {
-            const res = await axios.post(this.baseUrl + apiEndpoints.createOrder, { planId }, {
-                    withCredentials: true,
-                })
-            return res.data
-        } catch (err) {
-             const serverMsg = err?.response?.data?.message || err?.response?.data?.error;
-    throw new Error(serverMsg || "Unable to start payment"); 
-        }
-    }
 
-  
-} 
-export default new SubscriptionService(baseUrl);
+const pending = new Map();
+
+export default {
+  async createOrder(planId) {
+    const { data } = await axios.post(baseUrl + apiEndpoints.createOrder, { planId }, { withCredentials: true });
+    return data;
+  },
+
+  confirm(sessionId) {
+    if (!pending.has(sessionId)) {
+      const request = axios.post(baseUrl + "/payment/confirm", { sessionId }, {
+        withCredentials: true, timeout: 30000,
+      }).then(response => response.data).finally(() => pending.delete(sessionId));
+      pending.set(sessionId, request);
+    }
+    return pending.get(sessionId);
+  },
+};
