@@ -1,0 +1,80 @@
+﻿@keyframes connexto-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes connexto-float {
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes connexto-profile {
+  from { opacity: 0.65; transform: scale(1.035); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .landing-content h1 {
+    animation: connexto-rise 450ms ease-out;
+  }
+
+  .landing-content .landing-phone {
+    animation: connexto-rise 550ms ease-out;
+  }
+
+  .landing-phone img {
+    animation: connexto-float 4.8s ease-in-out 550ms infinite;
+  }
+
+  .landing-content .profile-photo {
+    animation: connexto-profile 300ms ease-out;
+  }
+
+  .landing-content details[open] p {
+    animation: connexto-rise 200ms ease-out;
+  }
+
+  @supports (animation-timeline: view()) {
+    .landing-content > section:not(:first-child) {
+      animation: connexto-rise linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 18%;
+    }
+  }
+
+  @media (hover: hover) {
+    .landing-content #pricing article {
+      transition: transform 220ms ease-out;
+    }
+
+    .landing-content #pricing article:hover {
+      transform: translateY(-4px);
+    }
+  }
+}
+
+@keyframes connexto-travel {
+  to { offset-distance: 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (offset-path: ellipse(50% 50% at center)) {
+    .connection-line::after {
+      content: "";
+      position: absolute;
+      inset: 0 auto auto 0;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--color-primary-500);
+      box-shadow: 0 0 0 4px rgb(14 165 233 / 14%);
+      offset-path: ellipse(50% 50% at center);
+      animation: connexto-travel 12s linear infinite;
+    }
+
+    .connection-line + .connection-line::after {
+      animation-direction: reverse;
+      animation-duration: 15s;
+      animation-delay: -6s;
+    }
+  }
+}

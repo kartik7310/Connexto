@@ -1,251 +1,278 @@
-import React, { useState } from 'react';
+﻿import { createElement, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Menu, X, ArrowRight, Shield, UserPlus, MessageCircle,
-  ThumbsUp, ThumbsDown, Users, CheckCircle2
+  ArrowDown, ArrowRight, Check, Compass, Crown, Plus, UserRound, MapPin,
+  Menu, MessageCircle, PenLine, UserPlus, X,
 } from 'lucide-react';
+import './landingPage.css';
 
-export default function Homepage() {
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+const profiles = [
+  {
+    name: 'Maya Chen', role: 'Product designer', city: 'Bengaluru',
+    photo: '/profile-1580489944761-15a19d654956.jpg',
+    interests: ['Design systems', 'Figma', 'UX research'],
+  },
+  {
+    name: 'Alex Morgan', role: 'Frontend engineer', city: 'London',
+    photo: '/profile-1500648767791-00dcc994a43e.jpg',
+    interests: ['React', 'Accessibility', 'Open source'],
+  },
+  {
+    name: 'Sara Ali', role: 'Product manager', city: 'Mumbai',
+    photo: '/profile-1534528741775-53994a69daeb.jpg',
+    interests: ['Fintech', 'Analytics', 'User testing'],
+  },
+];
+
+const steps = [
+  [Compass, 'Find common ground', 'Browse profiles and see who shares your skills or works on problems you care about.'],
+  [UserPlus, 'Choose who to meet', 'Send a request when someone catches your eye. You decide which invitations to accept.'],
+  [MessageCircle, 'Start a conversation', 'Once you connect, open a private chat. Ask about a project or trade notes on a tool you both use.'],
+  [PenLine, 'Share your work', 'Write a post about a recent launch, a tricky bug or a lesson from your last project.'],
+];
+
+const plans = [
+  {
+    name: 'Free', price: 0, path: '/signup', label: 'Create free account',
+    description: 'Meet people and share your first posts.',
+    features: ['5 connections per day', '10 chats per day', '3 blog posts per day'],
+  },
+  {
+    name: 'Premium', price: 199, path: '/premium', label: 'View Premium',
+    description: 'Connect, chat and publish without daily limits.',
+    features: ['Unlimited connections', 'Unlimited chats', 'Unlimited blog posts', 'AI chat'],
+  },
+];
+
+const questions = [
+  ['Can I try Connexto without an account?', 'Yes. Try Pass and Connect in the profile preview above. The profiles are examples, so no one receives a request.'],
+  ['How do I connect with someone?', 'Choose Connect on a profile to send a request. If they accept, you’ll find them in your connections and can start a private chat.'],
+  ['Who can message me?', 'Only people you’ve connected with can send you private messages. You can decline any incoming connection request.'],
+  ['Can I publish blog posts on the free plan?', 'Yes. You can publish up to three posts a day for free. Premium removes the daily posting limit.'],
+  ['How do I upgrade to Premium?', 'Log in, open the Premium page and select Upgrade to Premium. You can keep using the free plan until you’re ready to upgrade.'],
+];
+
+function Brand() {
+  return (
+    <a href="#top" className="inline-flex items-center gap-2 text-xl font-bold tracking-tight text-primary-600">
+      <span className="grid size-8 place-items-center rounded-lg bg-primary-600 text-base text-white">C</span>
+      Connexto
+    </a>
+  );
+}
+
+const action = 'items-center justify-center gap-2 rounded-lg bg-gray-900 text-white font-medium shadow-sm transition-colors hover:bg-gray-800';
+
+function ProfilePreview() {
+  const [index, setIndex] = useState(0);
+  const [sent, setSent] = useState(false);
+  const person = profiles[index];
+
+  function next() {
+    setSent(false);
+    setIndex((index + 1) % profiles.length);
+  }
 
   return (
-    <div className="min-h-screen bg-gray-50 font-sans selection:bg-primary-100 selection:text-primary-900">
-      {/* Navigation */}
-      <nav className="bg-white/80 backdrop-blur-md border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <div className="text-xl font-bold text-gray-900 flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-primary-600 text-white flex items-center justify-center">
-                  C
-                </div>
-                Connexto
-              </div>
+    <section id="preview" aria-label="Interactive profile preview" className="relative isolate mx-auto mt-3 w-[94%] scroll-mt-12 max-w-[370px]">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 bottom-20 -z-10">
+        <div className="connection-line absolute -inset-x-[12%] sm:-inset-x-[21%] inset-y-[8%] -rotate-[28deg] rounded-[50%] border border-primary-200" />
+        <div className="connection-line absolute -inset-x-[12%] sm:-inset-x-[21%] inset-y-[8%] rotate-[28deg] rounded-[50%] border border-dashed border-primary-300" />
+        <div className="absolute inset-2 -rotate-[7deg] rounded-3xl border border-primary-100 bg-primary-100" />
+        <div className="absolute inset-2 rotate-[6deg] rounded-3xl border border-primary-200 bg-primary-200" />
+      </div>
+      {[1, 2].map(offset => (
+        <img
+          aria-hidden="true" key={offset}
+          src={profiles[(index + offset) % profiles.length].photo}
+          alt=""
+          className={`pointer-events-none absolute z-10 size-10 rounded-full border-[3px] border-white object-cover shadow-md sm:size-16 md:size-11 xl:size-16 ${
+            offset === 1
+              ? '-left-5 top-[14%] sm:-left-20 md:-left-5 lg:-left-12 xl:-left-20'
+              : '-right-5 top-[39%] sm:-right-20 md:-right-5 lg:-right-12 xl:-right-20'
+          }`}
+        />
+      ))}
+      <div className="rounded-2xl border border-gray-200 bg-white p-3 shadow-xl shadow-gray-200/60">
+        <div aria-live="polite" aria-atomic="true">
+          <div className="relative aspect-[1.13] overflow-hidden rounded-xl bg-stone-200">
+            <img key={person.photo} className="profile-photo size-full object-cover object-top" src={person.photo} alt="" />
+            <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-3 pt-16 pb-3 sm:px-5 sm:pb-4 text-white">
+              <h2 className="text-xl sm:text-[26px] font-semibold tracking-tight">{person.name}</h2>
+              <p className="flex flex-wrap items-center gap-1 text-[11px] min-[360px]:text-[13px]">{person.role}<MapPin className="ml-2" size={14} />{person.city}</p>
             </div>
-
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex items-center space-x-8">
-              <a href="#features" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">Features</a>
-              <a href="#pricing" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">Pricing</a>
-              <Link to="/login" className="text-sm font-medium text-gray-600 hover:text-gray-900 transition-colors">Log in</Link>
-              <Link to="/signup" className="bg-primary-600 hover:bg-primary-700 text-white text-sm font-medium px-5 py-2.5 rounded-lg transition-all shadow-sm">
-                Get Started
-              </Link>
-            </div>
-
-            {/* Mobile menu button */}
-            <div className="md:hidden">
-              <button
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="text-gray-500 hover:text-gray-900 p-2"
-                aria-label="Toggle menu"
-              >
-                {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
-              </button>
-            </div>
+          </div>
+          <div className="flex min-h-16 flex-wrap items-center gap-1.5 py-3">
+            {sent ? <p className="flex items-center gap-2 text-sm font-medium text-primary-700"><Check size={18} /> Request sent in preview</p> :
+              person.interests.map(tag => <span key={tag} className="rounded-full bg-gray-100 px-2 py-1.5 text-[11px] sm:text-xs">{tag}</span>)}
           </div>
         </div>
+        <div className="flex gap-2 pb-1 text-sm">
+          <button onClick={next} className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-lg border border-stone-200 py-3 font-medium hover:bg-stone-50">
+            {sent ? 'Next profile' : <><X size={17} /> Pass</>}
+          </button>
+          {sent ? <Link className={`${action} inline-flex flex-[1.35]`} to="/signup">Join free <ArrowRight size={16} /></Link> :
+            <button className={`${action} inline-flex flex-[1.35] cursor-pointer`} onClick={() => setSent(true)}><UserPlus size={17} /> Connect</button>}
+        </div>
+      </div>
+      <div className="mt-9 flex w-full items-center justify-center gap-3 text-xs text-gray-600">
+        Try the preview
+        <div className="flex gap-1">
+          {profiles.map((profile, i) => (
+            <button key={profile.name} aria-label={`Preview ${profile.name}`} aria-pressed={index === i}
+              onClick={() => { setIndex(i); setSent(false); }}
+              className="grid size-10 cursor-pointer place-items-center">
+              <span className={`h-2 rounded-full ${i === index ? 'w-6 bg-primary-600' : 'w-2 bg-gray-300'}`} />
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
-        {/* Mobile Navigation */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-white border-t border-gray-100 shadow-lg absolute w-full">
-            <div className="px-4 pt-2 pb-6 space-y-2">
-              <a href="#features" className="block px-3 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-lg">Features</a>
-              <a href="#pricing" className="block px-3 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-lg">Pricing</a>
-              <Link to="/login" className="block px-3 py-3 text-base font-medium text-gray-700 hover:bg-gray-50 rounded-lg">Log in</Link>
-              <Link
-                to="/signup"
-                className="block w-full text-center bg-primary-600 text-white px-3 py-3 mt-4 rounded-lg font-medium"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Get Started Free
-              </Link>
-            </div>
-          </div>
-        )}
-      </nav>
+const wrap = 'mx-auto max-w-[1216px] px-5 sm:px-10';
+const title = 'text-[1.7rem] leading-tight font-bold tracking-tight text-balance sm:text-4xl';
+const links = [['features', 'How it works'], ['pricing', 'Pricing'], ['faq', 'FAQ']];
 
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-white border-b border-gray-100">
-        <div className="absolute inset-0 bg-[radial-gradient(#e5e7eb_1px,transparent_1px)] [background-size:16px_16px] opacity-30"></div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-32 relative z-10">
-          <div className="text-center max-w-3xl mx-auto">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50 text-primary-700 text-sm font-medium mb-8">
-              <span className="flex h-2 w-2 rounded-full bg-primary-600"></span>
-              The new way to connect
-            </div>
-            <h1 className="text-5xl md:text-6xl font-bold text-gray-900 tracking-tight mb-6 leading-tight">
-              Build your network with <span className="text-primary-600">intention</span>.
-            </h1>
-            <p className="text-lg md:text-xl text-gray-600 mb-10 leading-relaxed">
-              Verify profiles, find the right people, and communicate securely. Connexto is the professional platform designed for meaningful relationships.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-              <Link
-                to="/signup"
-                className="w-full sm:w-auto bg-primary-600 hover:bg-primary-700 text-white px-8 py-3.5 rounded-lg font-medium flex items-center justify-center gap-2 transition-all shadow-sm hover:shadow-md"
-              >
-                Create your account <ArrowRight size={18} />
-              </Link>
-              <a href="#features" className="w-full sm:w-auto bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 px-8 py-3.5 rounded-lg font-medium flex items-center justify-center transition-all">
-                Explore features
-              </a>
-            </div>
-            <p className="mt-6 text-sm text-gray-500">Free to join. No credit card required.</p>
+export default function Homepage() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div id="top" className="overflow-x-clip bg-white font-sans text-gray-900 selection:bg-primary-100">
+      <header onKeyDown={event => { if (event.key === "Escape") setOpen(false); }} className="relative z-10 border-b border-gray-200 bg-white">
+        <div className={`${wrap} flex h-16 items-center justify-between gap-4`}>
+          <Brand />
+          <nav id="landing-nav" aria-label="Main" className={`${open ? 'flex' : 'hidden'} absolute inset-x-0 top-full flex-col gap-1 border-t border-gray-100 bg-white px-5 py-3 md:border-0 text-sm font-medium shadow-lg md:static md:flex md:flex-row md:gap-9 md:p-0 md:shadow-none`}>
+            {links.map(([id, label]) => <a key={id} onClick={() => setOpen(false)} className="flex min-h-11 items-center hover:text-primary-700" href={`#${id}`}>{label}</a>)}
+            <Link className={`${action} my-2 flex py-3 sm:hidden`} to="/signup">Join free</Link>
+          </nav>
+          <div className="flex items-center gap-4 text-sm font-semibold sm:gap-7">
+            <Link className="hover:underline" to="/login">Log in</Link>
+            <Link className={`${action} hidden px-5 py-3 sm:inline-flex`} to="/signup">Join free <ArrowRight size={16} /></Link>
+            <button className="-mr-2 grid size-11 place-items-center rounded-lg hover:bg-gray-100 md:hidden" aria-label="Toggle navigation" aria-controls="landing-nav" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? <X /> : <Menu />}
+            </button>
           </div>
         </div>
-      </section>
-
-      {/* Features Section */}
-      <section id="features" className="py-24 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-3xl font-bold text-gray-900 tracking-tight mb-4">
-              Everything you need to connect
-            </h2>
-            <p className="text-lg text-gray-600">
-              Powerful tools designed to keep your professional network clean, relevant, and secure.
-            </p>
-          </div>
-          
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {/* Secure Auth */}
-            <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center mb-6 text-primary-600">
-                <Shield size={24} />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Verified Profiles</h3>
-              <p className="text-gray-600 leading-relaxed text-sm">
-                Connect with confidence. Our secure authentication ensures you are talking to real professionals.
+      </header>
+      <main className="landing-content" onClick={() => setOpen(false)}>
+        <section className="overflow-hidden border-b border-gray-200 bg-linear-to-b from-white to-primary-50/70 md:bg-linear-to-r">
+          <div className={`${wrap} grid items-center gap-1 md:grid-cols-[1.25fr_1fr] md:gap-6`}>
+            <div className="mx-auto max-w-2xl pt-10 sm:pt-14 text-center md:mx-0 md:py-20 md:text-left">
+              <h1 className="text-[clamp(1.9rem,10vw,3.5rem)] leading-[1.08] font-bold tracking-[-0.05em] md:text-[clamp(2.25rem,4.9vw,4.25rem)]">
+                Meet people who<br /><span className="text-primary-600">share your craft.</span>
+              </h1>
+              <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-pretty text-gray-600 sm:text-base md:mx-0 md:mt-6 lg:text-lg">
+                Discover developers, designers and founders through their work. Start a private chat when you both connect.
               </p>
-            </div>
-
-            {/* Send Connection Requests */}
-            <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center mb-6 text-primary-600">
-                <UserPlus size={24} />
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2 sm:mt-8 sm:gap-3 md:justify-start">
+                <Link className={`${action} inline-flex px-4 py-3.5 text-sm sm:px-5`} to="/signup">
+                  Join free <ArrowRight size={17} />
+                </Link>
+                <a href="#preview" className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-3.5 sm:px-5 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50">
+                  Try preview <ArrowDown size={16} />
+                </a>
               </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Grow Intelligently</h3>
-              <p className="text-gray-600 leading-relaxed text-sm">
-                Discover relevant people in your industry and build your network with intentional requests.
-              </p>
             </div>
-
-            {/* Feed: Interest / Ignore */}
-            <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center mb-6 text-primary-600">
-                <ThumbsUp size={24} />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Curated Feed</h3>
-              <p className="text-gray-600 leading-relaxed text-sm">
-                Express interest or pass on profiles to train your feed to show only what matters to you.
-              </p>
-            </div>
-
-            {/* Accept / Reject + Chat */}
-            <div className="bg-white p-8 rounded-2xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
-              <div className="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center mb-6 text-primary-600">
-                <MessageCircle size={24} />
-              </div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Private Messaging</h3>
-              <p className="text-gray-600 leading-relaxed text-sm">
-                Real-time, secure chat unlocks only after a mutual connection is established. No spam.
-              </p>
+            <div className="landing-phone relative isolate mx-auto w-[min(65vw,280px)] md:w-full md:max-w-[320px] lg:max-w-[365px]">
+              <div aria-hidden="true" className="absolute -inset-x-1/3 inset-y-0 -z-10 bg-[radial-gradient(#93c5fd_1px,transparent_1px)] [background-size:18px_18px] mask-radial-from-25% mask-radial-to-70% opacity-60" />
+              <img
+                src="/Connexto App Marketing Mockup.png"
+                alt="Connexto’s Discover Connections screen with a developer profile and Pass and Connect buttons"
+                width="941"
+                height="1672"
+                fetchPriority="high"
+                className="w-full"
+              />
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* Pricing Section */}
-      <section id="pricing" className="py-24 bg-white border-t border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="text-3xl font-bold text-gray-900 tracking-tight mb-4">Simple, transparent pricing</h2>
-            <p className="text-lg text-gray-600">Start for free and upgrade when you need more power.</p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-            {/* Starter Plan */}
-            <div className="bg-white border border-gray-200 rounded-3xl p-8 shadow-sm">
-              <h3 className="text-xl font-semibold text-gray-900 mb-2">Basic</h3>
-              <p className="text-gray-500 mb-6 text-sm">Perfect for getting started</p>
-              <div className="mb-6 pb-6 border-b border-gray-100">
-                <span className="text-4xl font-bold text-gray-900">₹0</span>
-                <span className="text-gray-500 font-medium">/mo</span>
-              </div>
-              <ul className="space-y-4 mb-8">
-                <li className="flex items-center gap-3 text-gray-600 text-sm">
-                  <CheckCircle2 size={18} className="text-primary-500 flex-shrink-0" />
-                  <span>30 connection requests / day</span>
-                </li>
-                <li className="flex items-center gap-3 text-gray-600 text-sm">
-                  <CheckCircle2 size={18} className="text-primary-500 flex-shrink-0" />
-                  <span>Curated matching feed</span>
-                </li>
-                <li className="flex items-center gap-3 text-gray-600 text-sm">
-                  <CheckCircle2 size={18} className="text-primary-500 flex-shrink-0" />
-                  <span>Secure private messaging</span>
-                </li>
-              </ul>
-              <Link
-                to="/signup"
-                className="w-full inline-block text-center bg-gray-50 hover:bg-gray-100 text-gray-900 font-medium py-3 rounded-xl transition-colors border border-gray-200"
-              >
-                Get Started Free
-              </Link>
-            </div>
-
-            {/* Premium Plan */}
-            <div className="bg-gray-900 rounded-3xl p-8 shadow-xl relative border border-gray-800">
-              <div className="absolute -top-4 inset-x-0 flex justify-center">
-                <span className="bg-primary-500 text-white px-4 py-1 rounded-full text-xs font-bold tracking-wider uppercase">Most Popular</span>
-              </div>
-              <h3 className="text-xl font-semibold text-white mb-2">Premium</h3>
-              <p className="text-gray-400 mb-6 text-sm">For serious networkers</p>
-              <div className="mb-6 pb-6 border-b border-gray-800">
-                <span className="text-4xl font-bold text-white">₹300</span>
-                <span className="text-gray-400 font-medium">/mo</span>
-              </div>
-              <ul className="space-y-4 mb-8">
-                <li className="flex items-center gap-3 text-gray-300 text-sm">
-                  <CheckCircle2 size={18} className="text-primary-400 flex-shrink-0" />
-                  <span>Unlimited connection requests</span>
-                </li>
-                <li className="flex items-center gap-3 text-gray-300 text-sm">
-                  <CheckCircle2 size={18} className="text-primary-400 flex-shrink-0" />
-                  <span>See who viewed your profile</span>
-                </li>
-                <li className="flex items-center gap-3 text-gray-300 text-sm">
-                  <CheckCircle2 size={18} className="text-primary-400 flex-shrink-0" />
-                  <span>Priority feed placement</span>
-                </li>
-              </ul>
-              <Link
-                to="/premium"
-                className="w-full inline-block text-center bg-primary-500 hover:bg-primary-600 text-white font-medium py-3 rounded-xl transition-colors"
-              >
-                Upgrade to Premium
-              </Link>
+        </section>
+        <section id="features" className={`${wrap} grid items-center gap-8 py-12 md:grid-cols-2 md:gap-12 md:py-20`}>
+          <div>
+            <h2 className={`${title} text-center md:text-left`}>How Connexto works</h2>
+            <div className="mx-auto mt-7 max-w-lg space-y-5 md:mx-0 md:mt-9 md:space-y-7">
+              {steps.map(([Icon, heading, body]) => (
+                <article key={heading} className="flex items-start gap-4">
+                  <span className="rounded-lg bg-primary-50 p-2.5 sm:p-3 text-primary-600">
+                    {createElement(Icon, { size: 22 })}
+                  </span>
+                  <div>
+                    <h3 className="text-base font-semibold tracking-tight sm:text-lg">{heading}</h3>
+                    <p className="mt-1 max-w-md text-sm leading-[1.55] sm:leading-6 text-gray-600">{body}</p>
+                  </div>
+                </article>
+              ))}
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section className="py-24 bg-gray-50 border-t border-gray-100">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-6">Ready to expand your network?</h2>
-          <p className="text-lg text-gray-600 mb-10">
-            Join thousands of professionals already using Connexto to build meaningful relationships.
-          </p>
-          <Link
-            to="/signup"
-            className="inline-flex items-center gap-2 bg-primary-600 hover:bg-primary-700 text-white px-8 py-4 rounded-xl font-medium transition-all shadow-sm hover:shadow-md"
-          >
-            Create your free account <ArrowRight size={20} />
-          </Link>
-        </div>
-      </section>
+          <ProfilePreview />
+        </section>
+        <section id="pricing" className="border-y border-gray-200 bg-gray-50 px-5 py-12 sm:py-20">
+          <div className="mx-auto max-w-4xl">
+            <div className="mb-7 text-center sm:mb-10">
+              <h2 className={title}>Choose your plan</h2>
+              <p className="mt-4 text-gray-600">Start free and upgrade when you reach your daily limits.</p>
+            </div>
+            <div className="grid gap-5 max-md:mx-auto max-md:max-w-md md:grid-cols-2">
+              {plans.map(({ name, price, description, features, path, label }) => {
+                const premium = name === 'Premium';
+                return (
+                  <article key={name} className={`relative isolate flex flex-col overflow-hidden rounded-2xl border p-6 sm:p-9 ${
+                    premium ? 'border-gray-900 bg-gray-900 text-white shadow-xl shadow-gray-900/10' : 'border-gray-200 bg-white shadow-sm'
+                  }`}>
+                    {premium && (
+                      <div aria-hidden="true" className="absolute -top-14 -right-10 -z-10 size-40 rounded-full border border-primary-400/30">
+                        <div className="absolute -inset-6 rounded-full border border-primary-400/20" />
+                        <div className="absolute -inset-12 rounded-full border border-primary-400/10" />
+                        <span className="absolute bottom-4 left-6 size-2.5 rounded-full bg-primary-400 ring-4 ring-primary-400/15" />
+                      </div>
+                    )}
+                    <h3 className="flex items-center gap-3 text-xl font-bold tracking-tight">
+                      {premium ? <Crown className="text-primary-400" /> : <UserRound className="text-primary-600" />}
+                      {name}
+                    </h3>
+                    <p className="mt-4 flex items-baseline sm:mt-7 gap-2">
+                      <strong className="text-4xl font-bold sm:text-5xl tracking-tight">₹{price}</strong>
+                      <span className={premium ? 'text-gray-300' : 'text-gray-600'}>/ month</span>
+                    </p>
+                    <p className={`mt-3 text-sm leading-6 ${premium ? 'text-gray-300' : 'text-gray-600'}`}>{description}</p>
+                    <ul className={`my-5 flex-1 space-y-3 border-t pt-5 sm:my-7 sm:space-y-4 sm:pt-7 text-sm ${premium ? 'border-white/15' : 'border-gray-200'}`}>
+                      {features.map(feature => (
+                        <li key={feature} className="flex items-center gap-3">
+                          <Check size={18} strokeWidth={2.5} className={premium ? 'text-primary-400' : 'text-primary-600'} />
+                          {feature}
+                        </li>
+                      ))}
+                    </ul>
+                    <Link to={path} className={`flex items-center justify-center gap-2 rounded-lg py-3.5 text-sm font-semibold transition-colors ${
+                      premium ? 'bg-primary-700 text-white hover:bg-primary-800' : 'border border-gray-300 hover:bg-gray-50'
+                    }`}>
+                      {label} <ArrowRight size={16} />
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+        <section id="faq" className="mx-auto max-w-3xl px-5 py-12 sm:py-20">
+          <h2 className={`${title} mb-7 text-center sm:mb-10`}>Frequently asked questions</h2>
+          <div className="space-y-3">
+            {questions.map(([question, answer]) => (
+              <details key={question} className="group rounded-xl border border-gray-200 transition-colors hover:border-gray-300 open:border-primary-200 open:bg-primary-50/50">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-4 text-[15px] font-semibold sm:py-5 sm:text-base tracking-tight focus-visible:outline-primary-600 sm:px-6 [&::-webkit-details-marker]:hidden">
+                  {question}
+                  <Plus size={20} className="shrink-0 text-gray-500 transition-transform group-open:rotate-45 group-open:text-primary-700 motion-reduce:transition-none" />
+                </summary>
+                <p className="px-4 pb-6 text-[15px] leading-7 text-gray-600 sm:pr-16 sm:pl-6">{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      </main>
+      <footer className={`${wrap} flex flex-wrap items-center justify-between gap-6 border-t border-gray-200 py-9`}>
+        <Brand />
+        <Link to="/signup" className="inline-flex items-center gap-2 font-semibold hover:underline">Join free <ArrowRight size={17} /></Link>
+      </footer>
     </div>
   );
 }
