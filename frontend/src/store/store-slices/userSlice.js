@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit'
+﻿import { createSlice } from '@reduxjs/toolkit'
 export const userSlice = createSlice({
   name: 'users',
   initialState: {
@@ -8,6 +8,9 @@ export const userSlice = createSlice({
     addUser: (state,data) => {
         state.user = data.payload
     },
+    updateMembership: (state, { payload }) => {
+      if (state.user) Object.assign(state.user, payload)
+    },
     removeUser: (state) => {
        state.user=null 
       
@@ -16,6 +19,6 @@ export const userSlice = createSlice({
 })
 
 
-export const {addUser,removeUser } = userSlice.actions
+export const { addUser, removeUser, updateMembership } = userSlice.actions
 
 export default userSlice.reducer

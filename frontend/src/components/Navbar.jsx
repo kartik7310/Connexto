@@ -1,4 +1,4 @@
-// import React from 'react'
+﻿// import React from 'react'
 // import { Link, useNavigate } from 'react-router-dom'
 // import Auth from "../services/authService"
 // import { useDispatch, useSelector } from 'react-redux'
@@ -141,7 +141,7 @@ import Auth from "../services/authService";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { removeUser } from "../store/store-slices/userSlice";
-import { Bell, LogOut, Settings, User, Home, Users, UserPlus, BookOpen } from "lucide-react";
+import { Crown, Bell, LogOut, Settings, User, Home, Users, UserPlus, BookOpen } from "lucide-react";
 import { clearAllNotifications } from "../store/store-slices/notificationSlice";
 import { isUserPremium } from "../utils/constants";
 
@@ -181,6 +181,11 @@ const Navbar = () => {
 
       {/* RIGHT */}
       <div className="flex items-center gap-2 sm:gap-4">
+        {isUserPremium(user) && (
+          <Link to="/premium" className="inline-flex items-center gap-1 rounded-full border border-primary-100 bg-primary-50 px-2 py-1 text-xs font-semibold text-primary-700" aria-label="Premium membership">
+            <Crown size={15} /><span className="hidden min-[380px]:inline">Premium</span>
+          </Link>
+        )}
         {/* NOTIFICATION */}
         <div className="dropdown dropdown-end">
           <label
@@ -290,7 +295,7 @@ const Navbar = () => {
             <li><Link to="/connections" className="hover:bg-gray-50 hover:text-gray-900 py-2">Connections</Link></li>
             <li><Link to="/request-connection" className="hover:bg-gray-50 hover:text-gray-900 py-2">Requests</Link></li>
             <li><Link to="/blogs" className="hover:bg-gray-50 hover:text-gray-900 py-2">Blogs</Link></li>
-            <li><Link to="/premium" className="hover:bg-gray-50 hover:text-gray-900 py-2">Upgrade to Premium</Link></li>
+            <li><Link to="/premium" className="hover:bg-gray-50 hover:text-gray-900 py-2">{isUserPremium(user) ? "My Premium plan" : "Upgrade to Premium"}</Link></li>
 
             <div className="divider my-1 h-px bg-gray-100"></div>
 
@@ -353,7 +358,7 @@ const Navbar = () => {
                </div>
              </li>
              <li><Link to="/profile" className="hover:bg-gray-50 py-3"><User className="w-4 h-4 mr-2" />Profile</Link></li>
-             <li><Link to="/premium" className="hover:bg-gray-50 py-3">Upgrade to Premium</Link></li>
+             <li><Link to="/premium" className="hover:bg-gray-50 py-3">{isUserPremium(user) ? "My Premium plan" : "Upgrade to Premium"}</Link></li>
              <div className="divider my-0 h-px bg-gray-100"></div>
              <li>
                <button onClick={handleLogout} className="text-red-600 hover:bg-red-50 py-3 mt-1">
