@@ -1,11 +1,12 @@
-import express from "express";
+﻿import express from "express";
 
 import {protect} from "../middleware/auth.middleware.js"
 import BlogController from "../controllers/blog.js";
 
+import { dailyLimit } from "../middleware/dailyLimits.js";
 const router = express.Router();
 
-router.post("/create",protect, BlogController.createBlog);
+router.post("/create",protect, dailyLimit("blogs"), BlogController.createBlog);
 router.get("/fetch", BlogController.getAllBlogs);
 router.get("/fetch/:blogId", BlogController.fetchSingleBlog);
 router.patch("/update/:blogId",protect, BlogController.updateBlog);

@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState, useCallback } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+﻿import { useEffect, useRef, useState, useCallback } from "react";
+import { useParams } from "react-router-dom";
 import { createSocketConnection } from "../webSocket/socket";
 import { useSelector } from "react-redux";
 import chatService from "../services/chatService";
@@ -7,12 +7,13 @@ import userService from "../services/userService";
 import ChatHeader from "../components/ChatHeader";
 import MessageItem from "../components/MessageItem";
 import { normalizeMessage } from "../utils/chatUtils";
-import { ArrowLeftIcon, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { useDispatch } from "react-redux";
 import { clearNotificationsForUser } from "../store/store-slices/notificationSlice";
 
 const Chat = () => {
-  const navigate = useNavigate();
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
   const dispatch = useDispatch();
   const userData = useSelector((store) => store.user.user);
   const { _id: userId, firstName: meFirstName, lastName: meLastName, photoUrl: mePhoto } = userData || {};
@@ -46,31 +47,21 @@ const Chat = () => {
 
   const handleSend = () => {
     const text = inputMessage.trim();
-    if (!text || !socketRef.current) return;
-
-    const tempMsg = {
-      id: "temp-" + crypto.randomUUID(),
-      text,
-      seen: false,
-      createdAt: new Date().toISOString(),
-      senderId: String(userId),
-      firstName: meFirstName,
-      lastName: meLastName,
-      photoUrl: mePhoto,
-    };
-
-    setMessages((prev) => [...prev, tempMsg]);
-
-    socketRef.current.emit("send-message", {
-      firstName: meFirstName,
-      lastName: meLastName,
-      photoUrl: mePhoto,
-      userId,
-      targetUserId,
-      text,
+    if (!text || sending) return;
+    if (!socketRef.current?.connected) {
+      setSendError("Chat is disconnected. Reconnect before sending.");
+      return;
+    }
+    setSending(true);
+    setSendError("");
+    socketRef.current.timeout(15000).emit("send-message", { targetUserId, text }, (err, result) => {
+      setSending(false);
+      if (err || !result?.ok) {
+        setSendError(result?.error || "Delivery could not be confirmed. Check the chat before retrying.");
+        return;
+      }
+      setInputMessage(current => current === inputMessage ? "" : current);
     });
-
-    setInputMessage("");
   };
 
   // Auto-scroll on new messages
@@ -110,16 +101,6 @@ const Chat = () => {
         // Prevent duplicate messages if server echoes back
         if (prev.some((m) => m.id === msg.id)) return prev;
         
-        // Replace optimistic temp message if found
-        const tempIndex = prev.findIndex(
-          (m) => String(m.id).startsWith("temp-") && m.text === msg.text && String(m.senderId) === String(msg.senderId)
-        );
-        if (tempIndex !== -1) {
-          const updated = [...prev];
-          updated[tempIndex] = msg;
-          return updated;
-        }
-        
         return [...prev, msg];
       });
 
@@ -155,7 +136,7 @@ const Chat = () => {
   }, [userId, targetUserId, meFirstName, normalize]);
 
   // Initial load: target user and chat history
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     if (!targetUserId) return;
 
     try {
@@ -202,13 +183,13 @@ const Chat = () => {
       console.error("Error fetching chat data:", error);
       setIsHeaderLoading(false);
     }
-  };
+  }, [dispatch, meFirstName, meLastName, mePhoto, targetUserId, userId]);
 
   useEffect(() => {
     if (targetUserId && userId) {
       fetchData();
     }
-  }, [targetUserId, userId]);
+  }, [fetchData, targetUserId, userId]);
 
   return (
     <div className="w-full h-[calc(100vh-64px)] flex justify-center bg-gray-50 py-0 sm:py-6 sm:px-6">
@@ -252,6 +233,7 @@ const Chat = () => {
         </div>
 
         <div className="p-3 sm:p-4 bg-white border-t border-gray-200">
+          {sendError && <p role="alert" className="mb-2 text-sm text-red-700">{sendError}</p>}
           <div className="flex items-center gap-2 max-w-full">
             <input
               value={inputMessage}
@@ -273,7 +255,7 @@ const Chat = () => {
             />
             <button
               onClick={handleSend}
-              disabled={!inputMessage.trim()}
+              disabled={sending || !inputMessage.trim()}
               className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full text-white bg-primary-600 hover:bg-primary-700 active:scale-95 disabled:opacity-50 disabled:bg-gray-300 disabled:cursor-not-allowed transition-all shadow-sm"
               aria-label="Send message"
             >

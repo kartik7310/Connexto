@@ -7,8 +7,8 @@ import { addUser } from "../store/store-slices/userSlice";
 import { isUserPremium } from "../utils/constants";
 
 const plans = [
-  { name: "Free", price: 0, features: ["5 connections per day", "10 chats per day", "3 blog posts per day"] },
-  { name: "Premium", price: 199, features: ["Unlimited connections", "Unlimited chats", "Unlimited blog posts", "AI chat"] },
+  { name: "Free", price: 0, features: ["5 connection requests per day", "10 chat messages per day", "3 blog posts per day"] },
+  { name: "Premium", price: 199, features: ["Unlimited connections", "Unlimited chat messages", "Unlimited blog posts", "AI chat"] },
 ];
 
 export default function PricingPage() {
