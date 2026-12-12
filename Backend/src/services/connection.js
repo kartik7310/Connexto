@@ -1,4 +1,4 @@
-import ConnectionRequest from "../models/connectionRequest.js";
+﻿import ConnectionRequest from "../models/connectionRequest.js";
 import logger from "../config/logger.js";
 import AppError from "../utils/AppError.js";
 import User from "../models/user.js";
@@ -9,7 +9,7 @@ const ConnectionService = {
 
     const { FromUser, ToUser, status } = reqObject;
 
-    const allowedStatus = ["ignored", "interested", "accepted", "rejected"];
+    const allowedStatus = ["ignored", "interested"];
     if (!allowedStatus.includes(status)) {
       logger.warn(`Invalid status type: ${status}`);
       throw new AppError("Invalid status type", 400);

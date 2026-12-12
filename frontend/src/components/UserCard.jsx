@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+﻿import { useState } from "react";
 import { Link } from "react-router-dom";
 import connectionService from "../services/connectionService";
 import { useDispatch } from "react-redux";
@@ -7,11 +7,11 @@ import { toast } from "react-toastify";
 import { X, Check, MapPin, Briefcase, MessageCircle } from "lucide-react";
 
 const UserCard = ({ user, type = "feed", requestId, onAccept, onReject }) => {
+  const dispatch = useDispatch();
+  const [loading, setLoading] = useState(false);
   if (!user) return null;
 
   const { _id, firstName, lastName, about, bio, photoUrl, coverImage, profession, location, username } = user;
-  const dispatch = useDispatch();
-  const [loading, setLoading] = useState(false);
 
   const handleRequest = async (status, userId) => {
     if (loading) return;
@@ -22,7 +22,7 @@ const UserCard = ({ user, type = "feed", requestId, onAccept, onReject }) => {
       toast.success(status === "interested" ? "Interest sent" : "Profile ignored");
     } catch (error) {
       console.error("Error sending request:", error?.message ?? error);
-      toast.error("Failed to send request");
+      toast.error(error.message || "Failed to send request");
     } finally {
       setLoading(false);
     }

@@ -1,4 +1,4 @@
-import { io } from "socket.io-client";
+﻿import { io } from "socket.io-client";
 
 let socketInstance = null;
 
@@ -11,10 +11,12 @@ export const getSocket = () => {
     
     socketInstance = io(socketUrl, {
       transports: ['polling', 'websocket'],
+      withCredentials: true,
       reconnection: true,
       reconnectionAttempts: 10,
     });
   }
+  if (!socketInstance.active) socketInstance.connect();
   return socketInstance;
 };
 

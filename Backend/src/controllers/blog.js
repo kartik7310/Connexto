@@ -1,4 +1,4 @@
-import imagekit from "../config/imagekit.js";
+﻿import imagekit from "../config/imagekit.js";
 import logger from "../config/logger.js";
 import { getDataFromRedis, invalidateByPrefix, InvalidateCache, setDataInRedis } from "../helper/redisData.js";
 import BlogService from "../services/blog.js";
@@ -29,7 +29,7 @@ const BlogController = {
       if (blogImage) blogPayload.blogImage = blogImage;
       if (publishedAt) blogPayload.publishedAt = publishedAt;
 
-      const blog = await BlogService.createBlog(userId, blogPayload);
+      const blog = await req.withDailyLimit(() => BlogService.createBlog(userId, blogPayload));
 
       //cache invalidation
        await invalidateByPrefix("blogs");

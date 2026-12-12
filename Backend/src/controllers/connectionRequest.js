@@ -1,4 +1,4 @@
-
+﻿
 import ConnectionService from "../services/connection.js";
 import AppError from "../utils/AppError.js";
 import logger from "../config/logger.js";
@@ -21,7 +21,8 @@ const ConnectionController = {
         status,
       };
 
-      const connectionRequest = await ConnectionService.createConnectionRequest(reqObject);
+      const save = () => ConnectionService.createConnectionRequest(reqObject);
+      const connectionRequest = status === "interested" ? await req.withDailyLimit(save) : await save();
 
       res.status(201).json({
         success: true,
